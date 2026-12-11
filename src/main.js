@@ -374,9 +374,13 @@ function buildTimeline() {
   // --- dolphins ---
   tl.addLabel('sea', 'glam+=5')
   show(tl, '#s-dolphins', 'sea')
-  tl.call(() => setChaos(2), null, 'sea')
+  // quiet moment so she can read the text before the dolphin flood
+  tl.call(() => { stopChaos(); stopBarrage() }, null, 'sea')
+  tl.addLabel('seaGo', 'sea+=2.8')
+  tl.call(() => { startChaos(2); startBarrage() }, null, 'seaGo')
   tl.fromTo('.sea', { y: vh * 0.4 }, { y: 0, duration: 0.6, ease: 'power2.out' }, 'sea')
   tl.fromTo('#dolphin-text', { autoAlpha: 0, scale: 0, rotation: -20 }, { autoAlpha: 1, scale: 1, rotation: -4, duration: 0.6, ease: 'back.out(2.5)' }, 'sea+=0.3')
+  tl.to('#dolphin-text', { y: -8, duration: 0.5, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 'sea+=0.9')
   seaDolphins.forEach((d, i) => {
     const right = Math.random() < 0.5
     leap(d, {
@@ -385,21 +389,21 @@ function buildTimeline() {
       baseY: vh * R(0.7, 0.98),
       peak: vh * R(0.2, 0.7),
       duration: R(1, 1.8),
-      at: tl.labels.sea + 0.2 + i * 0.085,
+      at: tl.labels.seaGo + i * 0.085,
       tl,
     })
   })
   // dolphin confetti: from the sea, both sides, and the sky
   const dolphinBlast = (o) => dolphinShape && shoot({ shapes: [dolphinShape], scalar: R(2.5, 4), flat: true, ticks: 220, gravity: 0.8, particleCount: 30, ...o })
-  tl.call(() => dolphinBlast({ angle: 90, spread: 100, startVelocity: 70, origin: { x: 0.5, y: 1.05 } }), null, 'sea+=0.6')
-  tl.call(() => { dolphinBlast({ angle: 50, spread: 60, startVelocity: 70, origin: { x: -0.05, y: 0.8 } }); dolphinBlast({ angle: 130, spread: 60, startVelocity: 70, origin: { x: 1.05, y: 0.8 } }) }, null, 'sea+=1.9')
-  tl.call(() => dolphinBlast({ angle: 270, spread: 160, startVelocity: 25, particleCount: 50, origin: { x: 0.5, y: -0.1 } }), null, 'sea+=3')
-  tl.call(() => { emojiBurst(0.75, 30); flash('#5ee6ff', 0.5) }, null, 'sea+=1.5')
-  tl.call(() => sideCannons(), null, 'sea+=3')
-  hide(tl, '#s-dolphins', 'sea+=4.6')
+  tl.call(() => dolphinBlast({ angle: 90, spread: 100, startVelocity: 70, origin: { x: 0.5, y: 1.05 } }), null, 'seaGo+=0.4')
+  tl.call(() => { dolphinBlast({ angle: 50, spread: 60, startVelocity: 70, origin: { x: -0.05, y: 0.8 } }); dolphinBlast({ angle: 130, spread: 60, startVelocity: 70, origin: { x: 1.05, y: 0.8 } }) }, null, 'seaGo+=1.7')
+  tl.call(() => dolphinBlast({ angle: 270, spread: 160, startVelocity: 25, particleCount: 50, origin: { x: 0.5, y: -0.1 } }), null, 'seaGo+=2.8')
+  tl.call(() => { emojiBurst(0.75, 30); flash('#5ee6ff', 0.5) }, null, 'seaGo+=1.3')
+  tl.call(() => sideCannons(), null, 'seaGo+=2.8')
+  hide(tl, '#s-dolphins', 'seaGo+=4.4')
 
   // --- cake ---
-  tl.addLabel('cake', 'sea+=4.9')
+  tl.addLabel('cake', 'seaGo+=4.7')
   show(tl, '#s-cake', 'cake')
   tl.call(() => setChaos(0), null, 'cake')
   tl.fromTo('#cake', { y: vh }, { y: 0, duration: 0.8, ease: 'back.out(1.3)' }, 'cake')
