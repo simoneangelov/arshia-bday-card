@@ -10,12 +10,15 @@ const COLORS = ['#ff2f9a', '#ff69b4', '#ffb6dd', '#ffffff', '#5ee6ff', '#ffe14d'
 const GIRLY = ['💖', '🎀', '💄', '💅', '👠', '💋', '🐬', '✨', '👛', '🪩', '💕', '🦋', '🌸', '💎', '🍓', '💗', '👑', '🪞']
 const STICKERS = ['ICONIC', 'SLAY 💅', 'BIRTHDAY GIRL', 'girly pop 🎀', "it's giving ✨", 'main character', 'obsessed 💕', 'HOT PINK ONLY', 'ARSHIA SZN', 'serving 💄', 'dolphin era 🐬', 'BARBIE CORE']
 
+// once the letter is up, nothing should move the screen
+let calm = false
+
 // ---------- music with beat pulses ----------
 const music = createMusic({
   onBeat(beat) {
     const visible = $$('.beat').filter((el) => el.offsetParent && gsap.getProperty(el, 'autoAlpha') > 0.5)
     gsap.fromTo(visible, { scale: 1.1 }, { scale: 1, duration: 0.35, ease: 'power2.out', overwrite: 'auto' })
-    gsap.fromTo('#app', { scale: 1.012 }, { scale: 1, duration: 0.3, ease: 'power2.out' })
+    if (!calm) gsap.fromTo('#app', { scale: 1.012 }, { scale: 1, duration: 0.3, ease: 'power2.out' })
     if (chaosOn && beat % 4 === 0) kissOrSticker(beat)
     if (barrageOn && beat % 8 === 4) blast(2)
   },
@@ -109,6 +112,7 @@ function flash(color = '#ffffff', strength = 0.85) {
   gsap.fromTo('#flash', { opacity: strength, backgroundColor: color }, { opacity: 0, duration: 0.45, ease: 'power2.out' })
 }
 function shake(power = 12) {
+  if (calm) return
   gsap.fromTo('#app', { x: 0, y: 0 }, {
     keyframes: [
       { x: -power, y: power / 2, rotation: -1 },
@@ -428,7 +432,7 @@ function buildTimeline() {
   tl.call(() => { megaBlast(); burst(0.4, { particleCount: 250, spread: 170 }); emojiBurst(0.4, 40); drizzle(true) }, null, 'final+=1.3')
   // after the big title moment, the letter slides in (and the chaos calms down so it's readable)
   tl.to('#final-hero', { y: -vh * 0.6, scale: 0.6, autoAlpha: 0, duration: 0.6, ease: 'back.in(1.5)' }, 'final+=4.6')
-  tl.call(() => { stopChaos(); barrageGap = [2500, 5000] }, null, 'final+=4.6')
+  tl.call(() => { calm = true; gsap.killTweensOf('#app'); gsap.set('#app', { x: 0, y: 0, rotation: 0, scale: 1 }); stopChaos(); barrageGap = [2500, 5000] }, null, 'final+=4.6')
   // lift the letter above the confetti canvas so the confetti flies behind it
   tl.set('#s-final', { zIndex: 55 }, 'final+=4.6')
   tl.fromTo('#letter', { autoAlpha: 0, y: vh, rotation: 8 }, { autoAlpha: 1, y: 0, rotation: 0, duration: 0.8, ease: 'back.out(1.2)' }, 'final+=5')
@@ -470,6 +474,7 @@ startBtn.addEventListener('click', () => {
   gsap.killTweensOf(startBtn)
   if (wiggle) wiggle.kill()
   gsap.set('#envelope', { rotation: 0 })
+  calm = false
   music.start()
   muteBtn.classList.remove('hidden')
   if (!tl) tl = buildTimeline()
