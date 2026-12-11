@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#ffd6e7" />
+    <title>Happy Birthday Arshia 💖</title>
+    <meta property="og:title" content="A birthday card for Arshia 💌" />
+    <meta property="og:description" content="Tap to open your card!" />
+    <meta property="og:image" content="/og.jpg" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎂</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Pacifico&family=Caveat:wght@600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- floating background bits -->
+      <div id="bg-floaties" aria-hidden="true"></div>
+
+      <!-- Cover / start screen -->
+      <section id="cover" class="scene">
+        <div class="envelope" id="envelope">
+          <div class="env-back"></div>
+          <div class="env-letter">
+            <span class="env-letter-text">for you 💖</span>
+          </div>
+          <div class="env-front"></div>
+          <div class="env-flap"></div>
+          <div class="env-seal">A</div>
+        </div>
+        <h1 class="cover-title">Arshia, you've got mail!</h1>
+        <p class="cover-sub">turn your sound on 🔊</p>
+        <button id="start-btn" class="btn" disabled>
+          <span class="btn-label">loading…</span>
+        </button>
+      </section>
+
+      <!-- Scene: intro text -->
+      <section id="s-intro" class="scene hidden">
+        <p class="big-script" id="psst">psst…</p>
+        <p class="huge" id="name">Arshia</p>
+        <p class="mid" id="its-your">it's your</p>
+        <p class="huge rainbow" id="bday-word">birthday!!</p>
+      </section>
+
+      <!-- Scene: HAPPY BIRTHDAY letters + balloons -->
+      <section id="s-letters" class="scene hidden">
+        <div class="letters" id="letters-happy"></div>
+        <div class="letters" id="letters-bday"></div>
+        <div class="balloons" id="balloons"></div>
+      </section>
+
+      <!-- Scene: photos -->
+      <section id="s-photos" class="scene hidden">
+        <figure class="polaroid" id="p1">
+          <img src="/photos/sunshine.jpg" alt="Arshia smiling in a sunny field" />
+          <figcaption>literal sunshine ☀️</figcaption>
+        </figure>
+        <figure class="polaroid" id="p2">
+          <img src="/photos/city.jpg" alt="Arshia by the Chicago river" />
+          <figcaption>city girl era 🏙️</figcaption>
+        </figure>
+        <figure class="polaroid" id="p3">
+          <img src="/photos/garba.jpg" alt="Arshia dressed up for garba" />
+          <figcaption>dancing queen 💃</figcaption>
+        </figure>
+        <div class="sparkles" id="sparkles"></div>
+      </section>
+
+      <!-- Scene: cake -->
+      <section id="s-cake" class="scene hidden">
+        <p class="mid" id="wish-text">make a wish…</p>
+        <div class="cake" id="cake">
+          <div class="candles">
+            <div class="candle"><div class="flame"></div></div>
+            <div class="candle"><div class="flame"></div></div>
+            <div class="candle"><div class="flame"></div></div>
+          </div>
+          <div class="tier tier-top"><div class="drip"></div></div>
+          <div class="tier tier-bottom"><div class="drip"></div><div class="sprinkles"></div></div>
+          <div class="plate"></div>
+        </div>
+        <p class="small" id="blow-hint">🌬️ ok now blow!</p>
+      </section>
+
+      <!-- Scene: finale -->
+      <section id="s-final" class="scene hidden">
+        <div class="final-photos">
+          <img src="/photos/city.jpg" class="mini m1" alt="" />
+          <img src="/photos/sunshine.jpg" class="mini m2" alt="" />
+          <img src="/photos/garba.jpg" class="mini m3" alt="" />
+        </div>
+        <h2 class="final-title"><span>Happy</span> <span>Birthday</span> <span>Arshia!</span></h2>
+        <p class="note" id="note">
+          hope this year is as bright and fun and wonderful as you are.<br />
+          so lucky to have you 💕
+        </p>
+        <p class="signoff" id="signoff">love, Simone</p>
+        <button id="replay-btn" class="btn btn-small">play again ↺</button>
+      </section>
+
+      <canvas id="confetti-canvas"></canvas>
+      <button id="mute-btn" class="mute hidden" aria-label="Toggle sound">🔊</button>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
