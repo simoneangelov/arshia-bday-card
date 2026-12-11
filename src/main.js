@@ -252,7 +252,9 @@ const balloons = ['#ff2f9a', '#ffffff', '#5ee6ff', '#ff69b4', '#ffe14d', '#b46bf
   return b
 })
 const letterDolphins = makeDolphins($('#s-letters'), 3)
-const seaDolphins = makeDolphins($('#dolphins'), 7)
+const seaDolphins = makeDolphins($('#dolphins'), 46)
+seaDolphins.forEach((d) => (d.style.fontSize = `${R(30, 90)}px`))
+const dolphinShape = txtShape('🐬')
 
 const sparkles = Array.from({ length: 12 }, (_, i) => {
   const s = document.createElement('span')
@@ -286,7 +288,7 @@ function buildTimeline() {
   const tl = gsap.timeline({ paused: true })
 
   // --- cover: open envelope ---
-  tl.to('.cover-title, .cover-sub, #start-btn', { autoAlpha: 0, y: 20, duration: 0.3 }, 0)
+  tl.fromTo('.cover-title, .cover-sub, #start-btn', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: 20, duration: 0.3 }, 0)
   tl.to('.env-seal', { scale: 0, rotation: 180, duration: 0.25, ease: 'back.in' }, 0)
   tl.to('.env-flap', { rotateX: 180, duration: 0.5, ease: 'power2.inOut' }, 0.2)
   tl.set('.env-letter', { autoAlpha: 1 }, 0.2)
@@ -376,17 +378,22 @@ function buildTimeline() {
   tl.fromTo('.sea', { y: vh * 0.4 }, { y: 0, duration: 0.6, ease: 'power2.out' }, 'sea')
   tl.fromTo('#dolphin-text', { autoAlpha: 0, scale: 0, rotation: -20 }, { autoAlpha: 1, scale: 1, rotation: -4, duration: 0.6, ease: 'back.out(2.5)' }, 'sea+=0.3')
   seaDolphins.forEach((d, i) => {
-    const right = i % 2 === 0
+    const right = Math.random() < 0.5
     leap(d, {
-      fromX: right ? -80 : vw + 20,
-      toX: right ? vw + 20 : -80,
-      baseY: vh * R(0.78, 0.88),
-      peak: vh * R(0.25, 0.5),
-      duration: R(1.2, 1.7),
-      at: tl.labels.sea + 0.5 + i * 0.45,
+      fromX: right ? -100 : vw + 20,
+      toX: right ? vw + 20 : -100,
+      baseY: vh * R(0.7, 0.98),
+      peak: vh * R(0.2, 0.7),
+      duration: R(1, 1.8),
+      at: tl.labels.sea + 0.2 + i * 0.085,
       tl,
     })
   })
+  // dolphin confetti: from the sea, both sides, and the sky
+  const dolphinBlast = (o) => dolphinShape && shoot({ shapes: [dolphinShape], scalar: R(2.5, 4), flat: true, ticks: 220, gravity: 0.8, particleCount: 30, ...o })
+  tl.call(() => dolphinBlast({ angle: 90, spread: 100, startVelocity: 70, origin: { x: 0.5, y: 1.05 } }), null, 'sea+=0.6')
+  tl.call(() => { dolphinBlast({ angle: 50, spread: 60, startVelocity: 70, origin: { x: -0.05, y: 0.8 } }); dolphinBlast({ angle: 130, spread: 60, startVelocity: 70, origin: { x: 1.05, y: 0.8 } }) }, null, 'sea+=1.9')
+  tl.call(() => dolphinBlast({ angle: 270, spread: 160, startVelocity: 25, particleCount: 50, origin: { x: 0.5, y: -0.1 } }), null, 'sea+=3')
   tl.call(() => { emojiBurst(0.75, 30); flash('#5ee6ff', 0.5) }, null, 'sea+=1.5')
   tl.call(() => sideCannons(), null, 'sea+=3')
   hide(tl, '#s-dolphins', 'sea+=4.6')
@@ -438,34 +445,43 @@ function preload() {
   return Promise.race([Promise.all([...imgs, fonts]), new Promise((res) => setTimeout(res, 6000))])
 }
 
-preload().then(() => {
+let wiggle = null
+function idle() {
   startBtn.disabled = false
   startBtn.querySelector('.btn-label').textContent = 'open your card 💖'
   gsap.fromTo(startBtn, { scale: 0.8 }, { scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.4)' })
   gsap.to(startBtn, { scale: 1.07, duration: 0.5, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 0.6 })
-})
+  wiggle = gsap.to('#envelope', { rotation: 4, duration: 0.3, yoyo: true, repeat: -1, ease: 'sine.inOut' })
+}
 
-const wiggle = gsap.to('#envelope', { rotation: 4, duration: 0.3, yoyo: true, repeat: -1, ease: 'sine.inOut' })
+preload().then(idle)
 startFloaties()
 
 startBtn.addEventListener('click', () => {
   if (startBtn.disabled) return
   startBtn.disabled = true
   gsap.killTweensOf(startBtn)
-  wiggle.kill()
+  if (wiggle) wiggle.kill()
   gsap.set('#envelope', { rotation: 0 })
   music.start()
   muteBtn.classList.remove('hidden')
-  tl = buildTimeline()
+  if (!tl) tl = buildTimeline()
   tl.play(0)
 })
 
+// "again again!!" goes all the way back to the sealed envelope
 $('#replay-btn').addEventListener('click', () => {
   drizzle(false)
-  music.start()
-  startChaos(1)
-  startBarrage()
-  tl.play('intro')
+  stopChaos()
+  stopBarrage()
+  music.stop(0.3)
+  shoot.reset()
+  chaos.innerHTML = ''
+  tl.pause(0)
+  gsap.set('#app', { x: 0, y: 0, rotation: 0, scale: 1 })
+  gsap.set('#flash', { opacity: 0 })
+  muteBtn.classList.add('hidden')
+  idle()
 })
 
 let muted = false
