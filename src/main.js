@@ -276,6 +276,7 @@ const orbitIcons = ['💄', '💅', '🪮', '💇‍♀️', '👠', '💋', '�
 const scenes = $$('.scene')
 gsap.set(scenes, { autoAlpha: 0 })
 gsap.set('#cover', { autoAlpha: 1 })
+gsap.set('.env-letter', { autoAlpha: 0 })
 const show = (tl, sel, at) => tl.set(sel, { autoAlpha: 1 }, at)
 const hide = (tl, sel, at, dur = 0.3) => tl.to(sel, { autoAlpha: 0, duration: dur }, at)
 
@@ -288,6 +289,7 @@ function buildTimeline() {
   tl.to('.cover-title, .cover-sub, #start-btn', { autoAlpha: 0, y: 20, duration: 0.3 }, 0)
   tl.to('.env-seal', { scale: 0, rotation: 180, duration: 0.25, ease: 'back.in' }, 0)
   tl.to('.env-flap', { rotateX: 180, duration: 0.5, ease: 'power2.inOut' }, 0.2)
+  tl.set('.env-letter', { autoAlpha: 1 }, 0.2)
   tl.set('.env-flap', { zIndex: -1 }, 0.45)
   tl.to('.env-letter', { y: -70, duration: 0.5, ease: 'back.out(2)' }, 0.6)
   tl.call(() => { burst(0.45); flash('#ff2f9a', 0.5); startChaos(1); startBarrage() }, null, 0.8)
