@@ -17,6 +17,7 @@ const music = createMusic({
     gsap.fromTo(visible, { scale: 1.1 }, { scale: 1, duration: 0.35, ease: 'power2.out', overwrite: 'auto' })
     gsap.fromTo('#app', { scale: 1.012 }, { scale: 1, duration: 0.3, ease: 'power2.out' })
     if (chaosOn && beat % 4 === 0) kissOrSticker(beat)
+    if (barrageOn && beat % 8 === 4) blast(2)
   },
 })
 
@@ -54,6 +55,53 @@ function drizzle(on) {
   drizzleTimer = setInterval(() => {
     shoot({ particleCount: 4, angle: 270, spread: 50, startVelocity: 4, gravity: 0.5, ticks: 400, colors: COLORS, origin: { x: Math.random(), y: -0.05 } })
   }, 100)
+}
+
+
+// ---------- obnoxious random confetti barrage ----------
+let barrageTimer = null
+let barrageOn = false
+let barrageGap = [350, 1100]
+const BLASTS = [
+  // left / right side cannons at random heights
+  () => shoot({ particleCount: 90, angle: R(30, 75), spread: 70, startVelocity: R(55, 80), origin: { x: -0.05, y: R(0.2, 1) }, colors: COLORS, scalar: R(1, 1.6) }),
+  () => shoot({ particleCount: 90, angle: R(105, 150), spread: 70, startVelocity: R(55, 80), origin: { x: 1.05, y: R(0.2, 1) }, colors: COLORS, scalar: R(1, 1.6) }),
+  // from the bottom, straight up
+  () => shoot({ particleCount: 120, angle: 90, spread: 80, startVelocity: R(60, 85), origin: { x: R(0.1, 0.9), y: 1.1 }, colors: COLORS, scalar: 1.3 }),
+  // dumped from the top
+  () => shoot({ particleCount: 140, angle: 270, spread: 140, startVelocity: R(20, 40), gravity: 1.2, origin: { x: R(0.1, 0.9), y: -0.1 }, colors: COLORS, scalar: 1.4 }),
+  // corners
+  () => shoot({ particleCount: 80, angle: 315, spread: 60, startVelocity: 70, origin: { x: -0.05, y: -0.05 }, colors: COLORS, scalar: 1.5 }),
+  () => shoot({ particleCount: 80, angle: 225, spread: 60, startVelocity: 70, origin: { x: 1.05, y: -0.05 }, colors: COLORS, scalar: 1.5 }),
+  // IN YOUR FACE: huge flat pieces exploding from a random spot
+  () => shoot({ particleCount: 70, spread: 360, startVelocity: R(40, 65), scalar: R(2.4, 3.4), ticks: 120, flat: true, origin: { x: R(0.2, 0.8), y: R(0.25, 0.7) }, colors: COLORS }),
+  // emoji grenade
+  () => emojiBurst(R(0.2, 0.8), 26),
+]
+function blast(n = 1) {
+  for (let i = 0; i < n; i++) BLASTS[(Math.random() * BLASTS.length) | 0]()
+}
+function megaBlast() {
+  // everything everywhere all at once
+  BLASTS.forEach((b, i) => setTimeout(b, i * 60))
+  flash('#ffffff', 0.6)
+  shake(14)
+}
+function startBarrage() {
+  barrageOn = true
+  barrageGap = [350, 1100]
+  clearTimeout(barrageTimer)
+  ;(function next() {
+    if (!barrageOn) return
+    const roll = Math.random()
+    if (roll < 0.08) megaBlast()
+    else blast(roll < 0.4 ? 2 : 1)
+    barrageTimer = setTimeout(next, R(barrageGap[0], barrageGap[1]))
+  })()
+}
+function stopBarrage() {
+  barrageOn = false
+  clearTimeout(barrageTimer)
 }
 
 // ---------- screen fx ----------
@@ -242,7 +290,7 @@ function buildTimeline() {
   tl.to('.env-flap', { rotateX: 180, duration: 0.5, ease: 'power2.inOut' }, 0.2)
   tl.set('.env-flap', { zIndex: -1 }, 0.45)
   tl.to('.env-letter', { y: -70, duration: 0.5, ease: 'back.out(2)' }, 0.6)
-  tl.call(() => { burst(0.45); flash('#ff2f9a', 0.5); startChaos(1) }, null, 0.8)
+  tl.call(() => { burst(0.45); flash('#ff2f9a', 0.5); startChaos(1); startBarrage() }, null, 0.8)
   tl.to('#envelope', { scale: 3, rotation: 20, autoAlpha: 0, duration: 0.6, ease: 'power2.in' }, 1.3)
   hide(tl, '#cover', 1.9, 0.1)
 
@@ -252,7 +300,7 @@ function buildTimeline() {
   tl.fromTo('#psst', { autoAlpha: 0, y: 30, rotation: -8 }, { autoAlpha: 1, y: 0, rotation: 0, duration: 0.4, ease: 'back.out(3)' }, 'intro')
   tl.to('#psst', { autoAlpha: 0, scale: 0.3, duration: 0.25 }, 'intro+=1.1')
   tl.fromTo('#name', { autoAlpha: 0, scale: 4, rotation: -15 }, { autoAlpha: 1, scale: 1, rotation: -6, duration: 0.35, ease: 'power4.in' }, 'intro+=1.4')
-  tl.call(() => { shake(16); flash(); emojiBurst(0.42, 40) }, null, 'intro+=1.75')
+  tl.call(() => { megaBlast(); emojiBurst(0.42, 40) }, null, 'intro+=1.75')
   tl.to('#name', { rotation: 6, duration: 0.12, yoyo: true, repeat: 7, ease: 'sine.inOut' }, 'intro+=1.9')
   tl.to('#name', { autoAlpha: 0, scale: 0, rotation: 360, duration: 0.4, ease: 'back.in(2)' }, 'intro+=3.2')
   tl.fromTo('#its-your', { autoAlpha: 0, y: -40 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'back.out(3)' }, 'intro+=3.6')
@@ -350,7 +398,7 @@ function buildTimeline() {
   tl.fromTo('#blow-hint', { autoAlpha: 0, scale: 0 }, { autoAlpha: 1, scale: 1, duration: 0.3, ease: 'back.out(3)' }, 'cake+=2')
   tl.to('#blow-hint', { scale: 1.25, yoyo: true, repeat: 5, duration: 0.12 }, 'cake+=2.3')
   tl.to('.flame', { scaleY: 0, scaleX: 0.3, autoAlpha: 0, duration: 0.25, stagger: 0.12, ease: 'power2.in' }, 'cake+=3')
-  tl.call(() => { fireworks(2800); sideCannons(); strobe(8); shake(18); setChaos(3) }, null, 'cake+=3.4')
+  tl.call(() => { fireworks(2800); megaBlast(); strobe(8); shake(18); setChaos(3) }, null, 'cake+=3.4')
   tl.to('#wish-text, #blow-hint', { autoAlpha: 0, duration: 0.2 }, 'cake+=3.4')
   tl.to('#cake', { y: -30, scale: 1.1, yoyo: true, repeat: 3, duration: 0.15 }, 'cake+=3.4')
   hide(tl, '#s-cake', 'cake+=5.2')
@@ -364,13 +412,14 @@ function buildTimeline() {
   tl.to('.m3', { x: 78, rotation: 12, duration: 0.5, ease: 'back.out(2)' }, 'final+=0.5')
   tl.fromTo('.m2', { zIndex: 2 }, { y: -10, duration: 0.5 }, 'final+=0.5')
   tl.fromTo('.final-title span', { autoAlpha: 0, y: 40, scale: 0.4 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.7, stagger: 0.22, ease: 'elastic.out(1, 0.5)' }, 'final+=0.8')
-  tl.call(() => { burst(0.4, { particleCount: 250, spread: 170 }); emojiBurst(0.4, 40); drizzle(true); flash() }, null, 'final+=1.3')
+  tl.call(() => { megaBlast(); burst(0.4, { particleCount: 250, spread: 170 }); emojiBurst(0.4, 40); drizzle(true) }, null, 'final+=1.3')
   tl.fromTo('#note', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.6 }, 'final+=2.2')
   tl.fromTo('#signoff', { autoAlpha: 0, scale: 2, rotation: -15 }, { autoAlpha: 1, scale: 1, rotation: -4, duration: 0.5, ease: 'back.out(2)' }, 'final+=3.4')
   tl.call(() => emojiBurst(0.7, 30), null, 'final+=3.6')
   tl.fromTo('#replay-btn', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.4 }, 'final+=4.8')
   tl.call(() => setChaos(0.34), null, 'final+=6')
-  tl.call(() => { drizzle(false); music.stop(3); stopChaos() }, null, 'final+=14')
+  tl.call(() => { barrageGap = [1400, 2800] }, null, 'final+=2.2')
+  tl.call(() => { drizzle(false); music.stop(3); stopChaos(); stopBarrage() }, null, 'final+=14')
 
   return tl
 }
@@ -413,6 +462,7 @@ $('#replay-btn').addEventListener('click', () => {
   drizzle(false)
   music.start()
   startChaos(1)
+  startBarrage()
   tl.play('intro')
 })
 
