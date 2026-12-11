@@ -426,13 +426,16 @@ function buildTimeline() {
   tl.fromTo('.m2', { zIndex: 2 }, { y: -10, duration: 0.5 }, 'final+=0.5')
   tl.fromTo('.final-title span', { autoAlpha: 0, y: 40, scale: 0.4 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.7, stagger: 0.22, ease: 'elastic.out(1, 0.5)' }, 'final+=0.8')
   tl.call(() => { megaBlast(); burst(0.4, { particleCount: 250, spread: 170 }); emojiBurst(0.4, 40); drizzle(true) }, null, 'final+=1.3')
-  tl.fromTo('#note', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.6 }, 'final+=2.2')
-  tl.fromTo('#signoff', { autoAlpha: 0, scale: 2, rotation: -15 }, { autoAlpha: 1, scale: 1, rotation: -4, duration: 0.5, ease: 'back.out(2)' }, 'final+=3.4')
-  tl.call(() => emojiBurst(0.7, 30), null, 'final+=3.6')
-  tl.fromTo('#replay-btn', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.4 }, 'final+=4.8')
-  tl.call(() => setChaos(0.34), null, 'final+=6')
-  tl.call(() => { barrageGap = [1400, 2800] }, null, 'final+=2.2')
-  tl.call(() => { drizzle(false); music.stop(3); stopChaos(); stopBarrage() }, null, 'final+=14')
+  // after the big title moment, the letter slides in (and the chaos calms down so it's readable)
+  tl.to('#final-hero', { y: -vh * 0.6, scale: 0.6, autoAlpha: 0, duration: 0.6, ease: 'back.in(1.5)' }, 'final+=4.6')
+  tl.call(() => { stopChaos(); barrageGap = [2500, 5000] }, null, 'final+=4.6')
+  // lift the letter above the confetti canvas so the confetti flies behind it
+  tl.set('#s-final', { zIndex: 55 }, 'final+=4.6')
+  tl.fromTo('#letter', { autoAlpha: 0, y: vh, rotation: 8 }, { autoAlpha: 1, y: 0, rotation: 0, duration: 0.8, ease: 'back.out(1.2)' }, 'final+=5')
+  tl.fromTo('#signoff', { autoAlpha: 0, scale: 2, rotation: -15 }, { autoAlpha: 1, scale: 1, rotation: -4, duration: 0.5, ease: 'back.out(2)' }, 'final+=6')
+  tl.fromTo('#replay-btn', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 'final+=6.4')
+  tl.call(() => emojiBurst(0.15, 20), null, 'final+=6')
+  tl.call(() => { drizzle(false); music.stop(3); stopChaos(); stopBarrage() }, null, 'final+=40')
 
   return tl
 }
